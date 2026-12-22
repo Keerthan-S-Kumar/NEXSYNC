@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><title>NEXSYNC · Device check</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{background:#fafafc;color:#20212a;font:15px/1.5 system-ui;margin:24px}
+h1{letter-spacing:-1px;margin:0}p{color:#616472}strong{color:#c93a12}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;margin-top:18px}
+iframe{border:1px solid #ddd;border-radius:14px;width:100%;height:760px;background:white}
+#result{font-weight:700}li{margin:4px 0}#result.done{color:#12724a}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+</style></head><body>
+<h1>NEXSYNC · Device check</h1><p>Two local browser views use disposable test data. Keep this tab open. No phone required.</p>
+<ol id="results"></ol><strong id="result">Checking browser support…</strong>
+<main><iframe id="mac" title="Mac workspace"></iframe><iframe id="phone" title="Phone preview"></iframe></main>
+<script type="module" src="/check.mjs"></script></body></html>

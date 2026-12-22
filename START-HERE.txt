@@ -1,0 +1,42 @@
+NEXSYNC  0.11.0    /    BLACK & GOLD
+Private test release • 12 December 2026
+
+1   START ONE DESKTOP
+    Apple Silicon Mac, macOS 13+  •  Open NEXSYNC.app in the Mac package.
+    The menu bar item opens your browser. If macOS blocks the ad-hoc
+    build, leave Gatekeeper enabled and use the source option below.
+
+    From the source ZIP, install Node.js 22 or 24 from nodejs.org.
+    Extract the entire folder. No npm install is needed.
+    Mac / Linux   •  Open Terminal in NEXSYNC and run bash Start.command
+    Windows       •  Open Start-Windows.cmd in the extracted folder
+    Any desktop   •  node server.mjs
+    Open http://127.0.0.1:42420 in Chrome if it doesn't open automatically.
+    Use one tab. Keep the desktop awake.
+
+2   PAIR YOUR PHONE
+    Use the same trusted private Wi-Fi. On Android 10+ use Scan QR code
+    in the private-test APK, or scan with the phone's system camera to
+    open the browser companion. Use one companion at a time.
+    Both screens must show the same six digits. Check before approving.
+    A paired phone sees the entire tray. Browser setup uses HTTP.
+    Avoid shared networks and sensitive files. Never publish the link.
+
+3   TRY IT
+    Share a small photo. Open it on the computer. Add a note on the
+    computer and copy it on the phone. Pin either item. On the computer,
+    choose Select, tick the items and Save ZIP. Keep the tabs open while
+    transferring. A stopped transfer must be retried.
+    Search with /, compose text with N or a link with L. Ctrl or Command
+    plus Enter submits a note. The built-in Assist engine works offline.
+    Settings offers Dark (black and gold), Light or System.
+    Limits are 100 MiB per file, 500 MiB and 100 items per tray.
+
+4   FINISH
+    Save important files separately. The tray lives in browser storage.
+    Forget device revokes pairing. Clear tray removes shared items.
+    Close both tabs and quit NEXSYNC from the menu or press Ctrl+C in Terminal.
+    Android notification access is revoked separately in system settings.
+
+No second device? The offline preview links two temporary views and
+resets on refresh. It cannot connect to a real phone.

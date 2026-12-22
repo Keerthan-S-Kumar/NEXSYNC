@@ -1,0 +1,12 @@
+.DS_Store
+*.log
+*.iml
+local.properties
+.idea/
+.gradle/
+build/
+**/build/
+*.keystore
+*.jks
+node_modules/
+NEXSYNC-Review.html

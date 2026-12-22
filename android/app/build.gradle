@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'studio.nexa.companion'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'studio.nexa.companion'
+        minSdk 29
+        targetSdk 35
+        versionCode 12
+        versionName '0.11.0'
+    }
+    buildTypes {
+        privateTest {
+            initWith release
+            if (project.hasProperty('sideBySide')) applicationIdSuffix '.preview'
+            signingConfig signingConfigs.debug
+            debuggable false
+            matchingFallbacks = ['release']
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets { main { assets.srcDirs = ['../../public'] } }
+}
+dependencies {
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    implementation 'androidx.core:core:1.15.0'
+}

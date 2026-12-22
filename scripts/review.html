@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXSYNC · Interactive review</title><script data-theme-init>THEME_SCRIPT</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1edf8;color:#191a21;font:14px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{max-width:1540px;width:95%;margin:auto;padding:20px 0}header,section,header div,footer{display:flex;align-items:center;gap:13px}
+header{margin:0 0 18px}header img{width:44px;height:44px}h1,p{margin:0}h1{font-size:23px;line-height:1.2;letter-spacing:-1px}p{font-size:13px;color:#686873}
+header div{margin-left:auto;gap:8px}button{font:inherit;font-weight:600;cursor:pointer;background:white;border:1px solid #d8d8df;border-radius:10px;padding:9px 13px;color:#292932}
+button:hover{border-color:#8862bf}section{display:grid;grid-template-columns:minmax(0,1fr) 370px;align-items:start;gap:20px}
+article{min-width:0}article b{color:#666973;font-size:12px;display:block;margin:0 0 8px 4px;letter-spacing:.1px}
+iframe{display:block;width:100%;border:1px solid #dadbe2;border-radius:20px;height:max(580px,calc(100dvh - 180px));background:white;box-shadow:0 5px 22px #25254309}
+#phone{border:6px solid #352b46;border-radius:28px}
+footer{margin-top:13px;color:#575763;font-size:13px}#status{display:flex;align-items:center;gap:7px;white-space:nowrap;font-weight:600}#status:before{content:'';background:#f99641;border-radius:50%;height:8px;width:8px}#status.ready:before{background:#249960}
+.switch{display:none}
+@media(max-width:1080px){section{grid-template-columns:minmax(0,1fr) 330px;gap:12px}main{width:97%}}
+@media(max-width:899px){.switch{display:flex}header{flex-wrap:wrap}main{width:94%;padding-top:12px}header img{width:34px;height:34px}h1{font-size:20px}
+section{display:block}body:not(.mobile) .phoneview,.mobile .macview{display:none}#phone{max-width:420px;margin:auto}header div{margin-left:0}button{padding:6px 9px;font-size:13px}footer{flex-wrap:wrap;gap:5px}iframe{height:72dvh}header p{font-size:12px}}
+#appearance{background:transparent;color:inherit;border:1px solid #91859d;border-radius:9px;font:inherit;padding:7px}
+.review-appearance{display:inline-flex;align-items:center;gap:7px;font-size:13px}
+header div{flex-wrap:wrap}
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;background:#080809}
+[data-theme=dark] body{background:#080809;color:#fff8e6}
+[data-theme=dark] :is(p,article b,footer){color:#bfbab2}
+[data-theme=dark] :is(button,#appearance){color:#fff8e6;background:#19191b;border-color:#494640}
+[data-theme=dark] iframe{background:#080809;border-color:#373531}
+[data-theme=dark] #phone{border-color:#48453f}
+[data-theme=dark] #status.ready:before{background:#8de8b9}
+
+.wordmark{background:linear-gradient(110deg,#9a6a10,#7a4e06);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=dark] .wordmark{background-image:linear-gradient(110deg,#ffdf97,#e9b85a)}
+@media(forced-colors:active){.wordmark{background:none;color:CanvasText}}
+</style>
+<main><header><img alt="" src="BRAND_ICON"><aside><h1><span class="wordmark">NEXSYNC</span></h1><p>Offline review · Two views linked in this window</p></aside>
+<div><button class="switch" id="macBtn">Mac</button><button class="switch" id="phoneBtn">Phone</button><label class="review-appearance">Appearance<select data-appearance id="appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><button id="restart">Reset demo</button></div></header>
+<section>
+<article class="macview"><b>Mac workspace</b><iframe id="mac" name="mac" title="Mac view" allowfullscreen></iframe></article>
+<article class="phoneview"><b>Phone companion</b><iframe id="phone" name="phone" title="Phone view" allowfullscreen></iframe></article>
+</section>
+<footer><span id="status">Opening both views</span>Try Assist on the phone. Generate key points and add them to the tray to see them on the Mac.</footer>
+</main>
+<script>
+const page=new TextDecoder().decode(Uint8Array.from(atob('MAIN_DOCUMENT'),c=>c.charCodeAt(0)))
+const $=x=>document.getElementById(x)
+const windows=[$('mac'),$('phone')],ready=new Set()
+function sendAppearance(frame){frame.postMessage({type:'nexsync-appearance',mode:window.NexsyncAppearance.mode},'*')}
+window.addEventListener('nexsync-appearance',()=>windows.forEach(f=>sendAppearance(f.contentWindow)))
+window.addEventListener('message',e=>{
+  if(!windows.some(w=>w.contentWindow===e.source))return
+  if(e.data?.type==='nexsync-choice'){window.NexsyncAppearance.set(e.data.mode);return}
+  if(e.data!=='nexsync-ready')return
+  sendAppearance(e.source)
+  ready.add(e.source)
+  if(ready.size===2){
+    const c=new MessageChannel()
+    windows.forEach((f,i)=>f.contentWindow.postMessage('connect','*',[i?c.port2:c.port1]))
+    $('status').textContent='Linked locally';$('status').className='ready'
+  }
+})
+windows.forEach(f=>{f.srcdoc=page})
+$('restart').onclick=()=>location.reload()
+$('macBtn').onclick=()=>document.body.classList.remove('mobile')
+$('phoneBtn').onclick=()=>document.body.classList.add('mobile')
+</script></html>

@@ -1,0 +1,43 @@
+// Two isolated browser profiles. Real download, no test-only text extraction.
+const {chromium}=require('playwright-core')
+const {createHash}=require('node:crypto')
+const {createReadStream}=require('node:fs')
+;(async()=>{
+ const {start}=await import('../server.mjs')
+ const port=45289,stop=await start({port,localOnly:true})
+ let browser
+ try{
+ browser=await chromium.launch({executablePath:process.env.CHROME_BINARY})
+ const host=await browser.newPage(),phone=await browser.newPage({viewport:{width:360,height:800}})
+ await phone.addInitScript(()=>Object.defineProperty(window,'RTCPeerConnection',{value:undefined}))
+ await host.goto('http://127.0.0.1:'+port)
+ await phone.goto(await host.locator('#testphone').getAttribute('href'))
+ await host.locator('[data-action=approve]').waitFor()
+ if(await host.locator('.paircode').innerText()!==await phone.locator('.paircode').innerText())throw Error('Different codes')
+ await host.locator('[data-action=approve]').click()
+ await phone.locator('body.online').waitFor()
+ const n=Number(process.env.NEXSYNC_MIB||100)
+ const expected=createHash('sha256')
+ for(let i=0;i<n;i++)expected.update(Buffer.alloc(1048576,i))
+ const t=Date.now()
+ await phone.evaluate(n=>{
+  const parts=Array.from({length:n},(_,i)=>new Uint8Array(1048576).fill(i))
+  const dt=new DataTransfer()
+  dt.items.add(new File(parts,['fixture.bin'],{type:'application/octet-stream'}))
+  const input=document.querySelector('#files')
+  input.files=dt.files;input.dispatchEvent(new Event('change'))
+ },n)
+ await host.locator('.item').waitFor({timeout:240000})
+ const uploaded=Date.now()
+ await phone.locator('.item').waitFor()
+ const incoming=phone.waitForEvent('download',{timeout:240000})
+ await phone.locator('[data-action=download]').click()
+ const file=await incoming
+ const path=await (await file).path()
+ const received=Date.now()
+ const digest=createHash('sha256')
+ for await(const chunk of createReadStream(path))digest.update(chunk)
+ if(digest.digest('hex')!==expected.digest('hex'))throw Error('File mismatch')
+ console.log(n+' MiB encrypted loopback round trip matched. Upload '+(uploaded-t)+' ms, download '+(received-uploaded)+' ms.')
+ }finally{await browser?.close();stop()}
+})().catch(e=>{console.error(e);process.exitCode=1})
